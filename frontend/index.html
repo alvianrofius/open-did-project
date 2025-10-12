@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Sertifikat Tanah Digital - OPEN DID</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* Navigation */
+      .navbar {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+      }
+
+      .nav-btn {
+        background: none;
+        border: none;
+        padding: 20px 30px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        color: #666;
+        font-weight: 500;
+      }
+
+      .nav-btn:hover {
+        background: #f8f9fa;
+        color: #333;
+      }
+
+      .nav-btn.active {
+        color: #2e7d32;
+        border-bottom-color: #2e7d32;
+        background: #f8f9fa;
+      }
+
+      /* Main Container */
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 20px;
+      }
+
+      /* Domain Views */
+      .domain-view {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .domain-view.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Common Card Styles */
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+        padding: 40px 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        margin-bottom: 25px;
+      }
+
+      .card h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        border-bottom: 2px solid #2e7d32;
+        padding-bottom: 10px;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+      }
+
+      /* Form Styles */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e1e5e9;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #2e7d32;
+      }
+
+      /* Result Styles */
+      .result {
+        background: #f8f9fa;
+        border: 1px solid #e1e5e9;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .code-block {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 6px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* DID List Styles */
+      .did-list {
+        list-style: none;
+        margin-top: 15px;
+      }
+
+      .did-item {
+        background: #f8f9fa;
+        border: 1px solid #e1e5e9;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      .did-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .did-text {
+        flex: 1;
+        font-family: monospace;
+        word-break: break-all;
+        padding-right: 15px;
+      }
+
+      .did-role {
+        background: #2e7d32;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+      }
+
+      .role-bpn {
+        background: #d32f2f;
+      }
+
+      .role-pemilik {
+        background: #2e7d32;
+      }
+
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Verification Results */
+      .verification-result {
+        padding: 20px;
+        border-radius: 8px;
+        margin: 15px 0;
+        border-left: 5px solid #28a745;
+      }
+
+      .verification-invalid {
+        border-left-color: #dc3545;
+        background: #f8d7da;
+      }
+
+      .verification-valid {
+        border-left-color: #28a745;
+        background: #d4edda;
+      }
+
+      /* Workflow Steps */
+      .workflow-steps {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .step {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        transition: transform 0.3s ease;
+      }
+
+      .step:hover {
+        transform: translateY(-5px);
+      }
+
+      .step-number {
+        background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin: 0 auto 10px;
+      }
+
+      .step-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .step-desc {
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      /* Certificate Styles */
+      .certificate-item {
+        background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+        border: 2px solid #2e7d32;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 15px 0;
+        position: relative;
+      }
+
+      .certificate-item::before {
+        content: "🏠";
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 2rem;
+      }
+
+      .certificate-header {
+        border-bottom: 2px solid #2e7d32;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+      }
+
+      .certificate-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .detail-item {
+        margin-bottom: 8px;
+      }
+
+      .detail-label {
+        font-weight: 600;
+        color: #2e7d32;
+      }
+
+      /* Search Results */
+      .search-result {
+        background: #e3f2fd;
+        border: 1px solid #2196f3;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <button class="nav-btn active" onclick="showDomain('pendaftaran')">🏠 Domain 1: Pendaftaran</button>
+        <button class="nav-btn" onclick="showDomain('penerbitan')">🏛️ Domain 2: Penerbitan</button>
+        <button class="nav-btn" onclick="showDomain('verifikasi')">🔍 Domain 3: Verifikasi</button>
+        <button class="nav-btn" onclick="showDomain('pencarian')">🔎 Domain 4: Pencarian</button>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Domain 1: Pendaftaran -->
+      <div id="pendaftaran" class="domain-view active">
+        <div class="header">
+          <h1>🏠 Domain 1: Pendaftaran Identitas Digital</h1>
+          <p>Buat identitas digital untuk sistem sertifikat tanah berbasis OPEN DID</p>
+        </div>
+
+        <div class="workflow-steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-title">Pendaftaran</div>
+            <div class="step-desc">Buat DID & Simpan Kunci</div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-title">Penerbitan</div>
+            <div class="step-desc">Terbitkan Sertifikat Tanah</div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-title">Verifikasi</div>
+            <div class="step-desc">Cek Validitas Publik</div>
+          </div>
+        </div>
+
+        <div class="alert" id="alert"></div>
+
+        <div class="card">
+          <h2>👤 Buat Identitas Digital Baru</h2>
+          <p style="margin-bottom: 20px; color: #666">Pilih peran untuk identitas digital Anda dalam sistem sertifikat tanah.</p>
+
+          <div class="form-group">
+            <label for="didRole">Pilih Peran:</label>
+            <select id="didRole">
+              <option value="pemilik">👤 Pemilik Tanah</option>
+              <option value="bpn">🏛️ Badan Pertanahan Nasional (BPN)</option>
+            </select>
+          </div>
+
+          <button class="btn" onclick="buatDID()">🚀 Buat DID Baru</button>
+
+          <div id="createResult" class="result"></div>
+        </div>
+
+        <div class="card">
+          <h2>📋 Daftar Identitas yang Tersedia</h2>
+          <button class="btn btn-secondary" onclick="muatDaftarDID()">🔄 Muat Daftar DID</button>
+          <div id="didListResult" class="result"></div>
+        </div>
+      </div>
+
+      <!-- Domain 2: Penerbitan -->
+      <div id="penerbitan" class="domain-view">
+        <div class="header">
+          <h1>🏛️ Domain 2: Penerbitan Sertifikat Tanah Digital</h1>
+          <p>Terbitkan sertifikat tanah digital yang aman dan terverifikasi</p>
+        </div>
+
+        <div class="alert" id="alertPenerbitan"></div>
+
+        <div class="card">
+          <h2>📜 Terbitkan Sertifikat Tanah Baru</h2>
+          <p style="margin-bottom: 20px; color: #666">Sebagai BPN, terbitkan sertifikat tanah digital kepada pemilik.</p>
+
+          <div class="form-group">
+            <label for="issuerDid">DID BPN (Penerbit):</label>
+            <input type="text" id="issuerDid" placeholder="did:tanah:bpn123" />
+          </div>
+
+          <div class="form-group">
+            <label for="holderDid">DID Pemilik Tanah:</label>
+            <input type="text" id="holderDid" placeholder="did:tanah:pemilik456" />
+          </div>
+
+          <div class="form-group">
+            <label for="lokasiTanah">Lokasi Tanah:</label>
+            <input type="text" id="lokasiTanah" placeholder="Jl. Merdeka No. 123, Jakarta Pusat" />
+          </div>
+
+          <div class="form-group">
+            <label for="luasTanah">Luas Tanah (m²):</label>
+            <input type="number" id="luasTanah" placeholder="500" />
+          </div>
+
+          <div class="form-group">
+            <label for="jenisHak">Jenis Hak:</label>
+            <select id="jenisHak">
+              <option value="Hak Milik (HM)">Hak Milik (HM)</option>
+              <option value="Hak Guna Usaha (HGU)">Hak Guna Usaha (HGU)</option>
+              <option value="Hak Guna Bangunan (HGB)">Hak Guna Bangunan (HGB)</option>
+              <option value="Hak Pakai">Hak Pakai</option>
+              <option value="Hak Pengelolaan (HPL)">Hak Pengelolaan (HPL)</option>
+              <option value="Hak Tanggungan">Hak Tanggungan</option>
+            </select>
+          </div>
+
+          <button class="btn btn-success" onclick="terbitkanSertifikat()">🏛️ Terbitkan Sertifikat</button>
+          <button class="btn btn-secondary" onclick="muatDaftarDIDPenerbitan()">🔄 Muat Daftar DID</button>
+
+          <div id="issueResult" class="result"></div>
+        </div>
+      </div>
+
+      <!-- Domain 3: Verifikasi -->
+      <div id="verifikasi" class="domain-view">
+        <div class="header">
+          <h1>🔍 Domain 3: Verifikasi Sertifikat Tanah</h1>
+          <p>Verifikasi keaslian sertifikat tanah digital secara publik</p>
+        </div>
+
+        <div class="alert" id="alertVerifikasi"></div>
+
+        <div class="card">
+          <h2>✅ Verifikasi Sertifikat Tanah</h2>
+          <p style="margin-bottom: 20px; color: #666">Masukkan ID sertifikat dan DID pemilik untuk memverifikasi keaslian.</p>
+
+          <div class="form-group">
+            <label for="credentialId">ID Sertifikat:</label>
+            <input type="text" id="credentialId" placeholder="vc:tanah:abc123..." />
+            <small style="color: #666">Dapatkan ID sertifikat dari pemilik atau BPN</small>
+          </div>
+
+          <div class="form-group">
+            <label for="holderDidVerify">DID Pemilik Tanah:</label>
+            <input type="text" id="holderDidVerify" placeholder="did:tanah:pemilik456" />
+            <small style="color: #666">DID dari pemilik sertifikat</small>
+          </div>
+
+          <button class="btn btn-warning" onclick="verifikasiSertifikat()">🔍 Verifikasi Sekarang</button>
+          <button class="btn btn-secondary" onclick="lihatSertifikatSaya()">📋 Lihat Sertifikat Saya</button>
+
+          <div id="verifyResult" class="result"></div>
+          <div id="myCertificates" class="result"></div>
+        </div>
+
+        <div class="card">
+          <h2>📋 Cara Kerja Verifikasi</h2>
+          <div style="color: #666">
+            <p><strong>1. Sistem mencari sertifikat</strong> berdasarkan ID yang dimasukkan</p>
+            <p><strong>2. Memverifikasi kepemilikan</strong> sertifikat oleh DID yang dimaksud</p>
+            <p><strong>3. Memeriksa tanda tangan digital</strong> BPN menggunakan kunci publik</p>
+            <p><strong>4. Menampilkan hasil verifikasi</strong> - VALID atau TIDAK VALID</p>
+            <p><strong>✅ Keuntungan:</strong> Tidak perlu menghubungi BPN, proses otomatis dan instan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Domain 4: Pencarian -->
+      <div id="pencarian" class="domain-view">
+        <div class="header">
+          <h1>🔎 Domain 4: Pencarian Sertifikat Tanah</h1>
+          <p>Cari dan temukan informasi sertifikat tanah berdasarkan lokasi</p>
+        </div>
+
+        <div class="alert" id="alertPencarian"></div>
+
+        <div class="card">
+          <h2>🔍 Cari Sertifikat Tanah</h2>
+          <p style="margin-bottom: 20px; color: #666">Cari sertifikat tanah berdasarkan lokasi (nama jalan, kelurahan, kecamatan)</p>
+
+          <div class="form-group">
+            <label for="pencarianLokasi">Lokasi Tanah:</label>
+            <input type="text" id="pencarianLokasi" placeholder="Contoh: Jakarta Pusat, Merdeka, etc." />
+          </div>
+
+          <button class="btn" onclick="cariSertifikat()">🔎 Cari Sertifikat</button>
+
+          <div id="searchResult" class="result"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:3000/api";
+
+      // Domain Navigation
+      function showDomain(domainName) {
+        // Hide all domains
+        document.querySelectorAll(".domain-view").forEach((domain) => {
+          domain.classList.remove("active");
+        });
+
+        // Remove active class from all nav buttons
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        // Show selected domain
+        document.getElementById(domainName).classList.add("active");
+
+        // Activate corresponding nav button
+        event.target.classList.add("active");
+      }
+
+      // Alert functions for each domain
+      function tampilkanAlert(pesan, tipe = "success", domain = "default") {
+        const alertId = domain === "default" ? "alert" : `alert${domain.charAt(0).toUpperCase() + domain.slice(1)}`;
+        const alert = document.getElementById(alertId);
+        alert.textContent = pesan;
+        alert.className = `alert alert-${tipe}`;
+        alert.style.display = "block";
+
+        setTimeout(() => {
+          alert.style.display = "none";
+        }, 5000);
+      }
+
+      // ==================== DOMAIN 1: PENDAFTARAN ====================
+      async function buatDID() {
+        try {
+          const peran = document.getElementById("didRole").value;
+
+          const response = await fetch(`${API_BASE}/pendaftaran/buat-did`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ role: peran }),
+          });
+
+          const hasil = await response.json();
+
+          if (hasil.success) {
+            const resultDiv = document.getElementById("createResult");
+            resultDiv.innerHTML = `
+                        <div>
+                            <strong>✅ DID ${dapatkanNamaPeran(hasil.role)} Berhasil Dibuat!</strong>
+                            <div style="margin-top: 15px;">
+                                <label style="font-weight: 600;">DID:</label>
+                                <div class="code-block">${hasil.did}</div>
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <label style="font-weight: 600;">Peran:</label>
+                                <div>${dapatkanNamaPeran(hasil.role)}</div>
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <label style="font-weight: 600;">Kunci Privat:</label>
+                                <div class="code-block">${hasil.privateKey.substring(0, 80)}...</div>
+                                <small style="color: #dc3545;">⚠️ Simpan kunci privat ini dengan aman!</small>
+                            </div>
+                        </div>
+                    `;
+            resultDiv.style.display = "block";
+            tampilkanAlert(`DID ${dapatkanNamaPeran(hasil.role)} berhasil dibuat!`, "success", "pendaftaran");
+
+            // Refresh DID list
+            muatDaftarDID();
+          } else {
+            throw new Error(hasil.error);
+          }
+        } catch (error) {
+          tampilkanAlert(`Error membuat DID: ${error.message}`, "error", "pendaftaran");
+        }
+      }
+
+      async function muatDaftarDID() {
+        try {
+          const response = await fetch(`${API_BASE}/did/list`);
+          const hasil = await response.json();
+
+          const resultDiv = document.getElementById("didListResult");
+
+          if (hasil.success && hasil.dids.length > 0) {
+            const html = `
+                        <strong>📋 Daftar Semua DID:</strong>
+                        <ul class="did-list">
+                            ${hasil.dids
+                              .map(
+                                (did) => `
+                                <li class="did-item">
+                                    <span class="did-text">${did.did}</span>
+                                    <span class="did-role ${"role-" + did.role}">${dapatkanNamaPeran(did.role)}</span>
+                                </li>
+                            `
+                              )
+                              .join("")}
+                        </ul>
+                    `;
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = "block";
+          } else {
+            resultDiv.innerHTML = "<div>Tidak ada DIDs ditemukan. Buat DID pertama Anda!</div>";
+            resultDiv.style.display = "block";
+          }
+        } catch (error) {
+          tampilkanAlert(`Error memuat daftar DID: ${error.message}`, "error", "pendaftaran");
+        }
+      }
+
+      // ==================== DOMAIN 2: PENERBITAN ====================
+      async function terbitkanSertifikat() {
+        try {
+          const issuerDid = document.getElementById("issuerDid").value.trim();
+          const holderDid = document.getElementById("holderDid").value.trim();
+          const lokasiTanah = document.getElementById("lokasiTanah").value.trim();
+          const luasTanah = document.getElementById("luasTanah").value;
+          const jenisHak = document.getElementById("jenisHak").value;
+
+          if (!issuerDid || !holderDid || !lokasiTanah || !luasTanah) {
+            throw new Error("Semua field wajib diisi");
+          }
+
+          const credentialData = {
+            jenisSertifikat: jenisHak,
+            lokasiTanah: lokasiTanah,
+            luasTanah: `${luasTanah} m²`,
+            status: "Aktif",
+            tanggalTerbit: new Date().toISOString().split("T")[0],
+          };
+
+          const response = await fetch(`${API_BASE}/penerbitan/terbitkan-sertifikat`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              issuerDid,
+              holderDid,
+              credentialData,
+            }),
+          });
+
+          const hasil = await response.json();
+
+          if (hasil.success) {
+            const resultDiv = document.getElementById("issueResult");
+            resultDiv.innerHTML = `
+                        <div>
+                            <strong>✅ ${hasil.message}</strong>
+                            <div class="certificate-item">
+                                <div class="certificate-header">
+                                    <h3>🏠 Sertifikat Tanah Digital</h3>
+                                    <strong>Nomor: ${hasil.nomorSertifikat}</strong>
+                                </div>
+                                <div class="certificate-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Pemilik:</span> ${holderDid}
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Lokasi:</span> ${lokasiTanah}
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Luas:</span> ${luasTanah} m²
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Jenis Hak:</span> ${jenisHak}
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">ID Sertifikat:</span> ${hasil.credential.id}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <label style="font-weight: 600;">ID untuk Verifikasi:</label>
+                                <div class="code-block">${hasil.credential.id}</div>
+                                <small style="color: #666;">Gunakan ID ini untuk verifikasi di Domain 3</small>
+                            </div>
+                        </div>
+                    `;
+            resultDiv.style.display = "block";
+            tampilkanAlert(hasil.message, "success", "penerbitan");
+          } else {
+            throw new Error(hasil.error);
+          }
+        } catch (error) {
+          tampilkanAlert(`Error menerbitkan sertifikat: ${error.message}`, "error", "penerbitan");
+        }
+      }
+
+      async function muatDaftarDIDPenerbitan() {
+        try {
+          const response = await fetch(`${API_BASE}/did/list`);
+          const hasil = await response.json();
+
+          const resultDiv = document.getElementById("issueResult");
+
+          if (hasil.success && hasil.dids.length > 0) {
+            const bpn = hasil.dids.filter((d) => d.role === "bpn");
+            const pemilik = hasil.dids.filter((d) => d.role === "pemilik");
+
+            let html = "<strong>📋 Daftar DID yang Tersedia:</strong>";
+
+            if (bpn.length > 0) {
+              html += '<div style="margin-top: 15px;"><strong>🏛️ BPN:</strong>';
+              html += '<ul class="did-list">';
+              html += bpn
+                .map(
+                  (did) => `
+                            <li class="did-item">
+                                <span class="did-text">${did.did}</span>
+                                <div class="action-buttons">
+                                    <button class="btn" onclick="document.getElementById('issuerDid').value='${did.did}'">Gunakan</button>
+                                </div>
+                            </li>
+                        `
+                )
+                .join("");
+              html += "</ul></div>";
+            }
+
+            if (pemilik.length > 0) {
+              html += '<div style="margin-top: 15px;"><strong>👤 Pemilik Tanah:</strong>';
+              html += '<ul class="did-list">';
+              html += pemilik
+                .map(
+                  (did) => `
+                            <li class="did-item">
+                                <span class="did-text">${did.did}</span>
+                                <div class="action-buttons">
+                                    <button class="btn" onclick="document.getElementById('holderDid').value='${did.did}'">Gunakan</button>
+                                </div>
+                            </li>
+                        `
+                )
+                .join("");
+              html += "</ul></div>";
+            }
+
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = "block";
+          } else {
+            resultDiv.innerHTML = "<div>Tidak ada DIDs ditemukan. Buat DID terlebih dahulu di Domain 1.</div>";
+            resultDiv.style.display = "block";
+          }
+        } catch (error) {
+          tampilkanAlert(`Error memuat daftar DID: ${error.message}`, "error", "penerbitan");
+        }
+      }
+
+      // ==================== DOMAIN 3: VERIFIKASI ====================
+      async function verifikasiSertifikat() {
+        try {
+          const credentialId = document.getElementById("credentialId").value.trim();
+          const holderDid = document.getElementById("holderDidVerify").value.trim();
+
+          if (!credentialId || !holderDid) {
+            throw new Error("ID Sertifikat dan DID Pemilik harus diisi");
+          }
+
+          const response = await fetch(`${API_BASE}/verifikasi/cek-validitas`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              credentialId,
+              holderDid,
+            }),
+          });
+
+          const hasil = await response.json();
+
+          const resultDiv = document.getElementById("verifyResult");
+
+          if (hasil.success) {
+            if (hasil.valid) {
+              resultDiv.innerHTML = `
+                            <div class="verification-result verification-valid">
+                                <h3 style="color: #155724; margin-bottom: 10px;">✅ ${hasil.message}</h3>
+                                <div class="certificate-item">
+                                    <div class="certificate-header">
+                                        <h3>🏠 Sertifikat Tanah Terverifikasi</h3>
+                                        <strong>Nomor: ${hasil.dataTanah.nomorSertifikat}</strong>
+                                    </div>
+                                    <div class="certificate-details">
+                                        <div class="detail-item">
+                                            <span class="detail-label">Pemilik:</span> ${hasil.dataTanah.id}
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Lokasi:</span> ${hasil.dataTanah.lokasiTanah}
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Luas:</span> ${hasil.dataTanah.luasTanah}
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Jenis Hak:</span> ${hasil.dataTanah.jenisSertifikat}
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Status:</span> ${hasil.dataTanah.status}
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Diterbitkan:</span> ${new Date(hasil.credential.issuanceDate).toLocaleDateString("id-ID")}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+              tampilkanAlert("Sertifikat Tanah VALID dan terverifikasi!", "success", "verifikasi");
+            } else {
+              resultDiv.innerHTML = `
+                            <div class="verification-result verification-invalid">
+                                <h3 style="color: #721c24; margin-bottom: 10px;">❌ ${hasil.message}</h3>
+                                <p>Sertifikat tanah ini tidak dapat diverifikasi atau mungkin telah dipalsukan.</p>
+                            </div>
+                        `;
+              tampilkanAlert("Sertifikat Tanah TIDAK VALID!", "error", "verifikasi");
+            }
+            resultDiv.style.display = "block";
+          } else {
+            throw new Error(hasil.error);
+          }
+        } catch (error) {
+          tampilkanAlert(`Error verifikasi: ${error.message}`, "error", "verifikasi");
+        }
+      }
+
+      async function lihatSertifikatSaya() {
+        try {
+          const holderDid = document.getElementById("holderDidVerify").value.trim();
+
+          if (!holderDid) {
+            throw new Error("DID Pemilik harus diisi");
+          }
+
+          const response = await fetch(`${API_BASE}/verifikasi/sertifikat/${holderDid}`);
+          const hasil = await response.json();
+
+          const resultDiv = document.getElementById("myCertificates");
+
+          if (hasil.success) {
+            if (hasil.sertifikat.length > 0) {
+              const certificatesHTML = hasil.sertifikat
+                .map(
+                  (cert) => `
+                <div class="certificate-item">
+                  <div class="certificate-header">
+                    <h3>🏠 Sertifikat Tanah</h3>
+                    <strong>${cert.nomorSertifikat}</strong>
+                  </div>
+                  <div class="certificate-details">
+                    <div class="detail-item">
+                      <span class="detail-label">Lokasi:</span> ${cert.lokasi}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">Luas:</span> ${cert.luas}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">Jenis:</span> ${cert.jenis}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">ID:</span> ${cert.id}
+                    </div>
+                  </div>
+                </div>
+              `
+                )
+                .join("");
+
+              resultDiv.innerHTML = `
+                <div>
+                  <strong>📋 Sertifikat Tanah Milik ${holderDid}</strong>
+                  ${certificatesHTML}
+                </div>
+              `;
+            } else {
+              resultDiv.innerHTML = `
+                <div>
+                  <strong>📭 Tidak ada sertifikat ditemukan</strong>
+                  <p>DID ini belum memiliki sertifikat tanah.</p>
+                  <p>Hubungi BPN untuk menerbitkan sertifikat.</p>
+                </div>
+              `;
+            }
+            resultDiv.style.display = "block";
+          } else {
+            throw new Error(hasil.error);
+          }
+        } catch (error) {
+          tampilkanAlert(`Error memuat sertifikat: ${error.message}`, "error", "verifikasi");
+        }
+      }
+
+      // ==================== DOMAIN 4: PENCARIAN ====================
+      async function cariSertifikat() {
+        try {
+          const lokasi = document.getElementById("pencarianLokasi").value.trim();
+
+          if (!lokasi) {
+            throw new Error("Lokasi pencarian harus diisi");
+          }
+
+          const response = await fetch(`${API_BASE}/verifikasi/cari-sertifikat?lokasi=${encodeURIComponent(lokasi)}`);
+          const hasil = await response.json();
+
+          const resultDiv = document.getElementById("searchResult");
+
+          if (hasil.success) {
+            if (hasil.total > 0) {
+              const resultsHTML = hasil.hasilPencarian
+                .map(
+                  (result) => `
+                <div class="search-result">
+                  <h4>🏠 ${result.lokasiTanah}</h4>
+                  <div class="certificate-details">
+                    <div class="detail-item">
+                      <span class="detail-label">Nomor Sertifikat:</span> ${result.nomorSertifikat}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">Luas:</span> ${result.luasTanah}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">Pemilik:</span> ${result.pemilik}
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">Diterbitkan:</span> ${new Date(result.diterbitkan).toLocaleDateString("id-ID")}
+                    </div>
+                  </div>
+                  <small style="color: #666;">Gunakan ID: ${result.id} untuk verifikasi detail</small>
+                </div>
+              `
+                )
+                .join("");
+
+              resultDiv.innerHTML = `
+                <div>
+                  <strong>🔍 Hasil Pencarian untuk "${lokasi}"</strong>
+                  <p>Ditemukan ${hasil.total} sertifikat</p>
+                  ${resultsHTML}
+                </div>
+              `;
+            } else {
+              resultDiv.innerHTML = `
+                <div>
+                  <strong>🔍 Hasil Pencarian untuk "${lokasi}"</strong>
+                  <p>Tidak ditemukan sertifikat di lokasi tersebut.</p>
+                </div>
+              `;
+            }
+            resultDiv.style.display = "block";
+          } else {
+            throw new Error(hasil.error);
+          }
+        } catch (error) {
+          tampilkanAlert(`Error pencarian: ${error.message}`, "error", "pencarian");
+        }
+      }
+
+      // Helper function
+      function dapatkanNamaPeran(peran) {
+        const roles = {
+          pemilik: "👤 Pemilik Tanah",
+          bpn: "🏛️ BPN",
+        };
+        return roles[peran] || peran;
+      }
+
+      // Load initial DID list
+      document.addEventListener("DOMContentLoaded", muatDaftarDID);
+    </script>
+  </body>
+</html>

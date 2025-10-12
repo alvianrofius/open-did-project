@@ -1,0 +1,21 @@
+{
+  "name": "land-did-system",
+  "version": "1.0.0",
+  "description": "Sistem Verifikasi Sertifikat Tanah Digital dengan Open DID",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "keywords": [
+    "did",
+    "verifiable-credentials",
+    "land-certificate",
+    "blockchain"
+  ],
+  "author": "Land DID System",
+  "license": "MIT"
+}
